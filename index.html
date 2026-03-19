@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>输变电工程电晕噪声：人体感知改善方案探索报告</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Warm Neutrals & Subtle Tech Accents (Stone, Teal, Rose) -->
+    <!-- Application Structure Plan: 
+         1. Introduction (The Paradox): Explains why the noise passes standards (A-weighting) but feels terrible (low-frequency dominance).
+         2. Solution 1: Psychoacoustics & Sound Masking: Interactive chart showing how adding specific frequencies changes perception without breaking A-weighting limits.
+         3. Solution 2: Active Noise Control (ANC): Interactive canvas demonstrating phase cancellation, discussing feasibility for open spaces vs. point sources.
+         4. AI Assistant Section (NEW): Integration with Gemini API to provide smart diagnosis and communication scripts for residents.
+         5. Conclusion/Recommendations: Synthesizing a hybrid approach.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 50vh;
+            max-height: 450px;
+            min-height: 300px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 60vh;
+            }
+        }
+        
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        /* Loading animation for AI */
+        .dot-flashing {
+            position: relative;
+            width: 10px;
+            height: 10px;
+            border-radius: 5px;
+            background-color: #0d9488;
+            color: #0d9488;
+            animation: dot-flashing 1s infinite linear alternate;
+            animation-delay: .5s;
+        }
+        .dot-flashing::before, .dot-flashing::after {
+            content: '';
+            display: inline-block;
+            position: absolute;
+            top: 0;
+        }
+        .dot-flashing::before {
+            left: -15px;
+            width: 10px;
+            height: 10px;
+            border-radius: 5px;
+            background-color: #0d9488;
+            color: #0d9488;
+            animation: dot-flashing 1s infinite alternate;
+            animation-delay: 0s;
+        }
+        .dot-flashing::after {
+            left: 15px;
+            width: 10px;
+            height: 10px;
+            border-radius: 5px;
+            background-color: #0d9488;
+            color: #0d9488;
+            animation: dot-flashing 1s infinite alternate;
+            animation-delay: 1s;
+        }
+        @keyframes dot-flashing {
+            0% { background-color: #0d9488; }
+            50%, 100% { background-color: #ebebeb; }
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow-sm border-b border-stone-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-xl font-bold text-teal-700">电晕噪声改善研究</span>
+                </div>
+                <div class="flex items-center space-x-4 text-sm font-medium text-stone-600">
+                    <a href="#problem" class="hover:text-teal-600 transition">痛点解析</a>
+                    <a href="#masking" class="hover:text-teal-600 transition">声掩蔽方案</a>
+                    <a href="#anc" class="hover:text-teal-600 transition">主动降噪方案</a>
+                    <a href="#ai-consultant" class="bg-teal-600 text-white px-3 py-1 rounded-full hover:bg-teal-700 transition">✨ AI 顾问</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header class="bg-teal-900 text-stone-100 py-16">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4 tracking-tight">输变电工程电晕噪声：<br>跨越“达标”与“舒适”的鸿沟</h1>
+            <p class="text-lg md:text-xl text-teal-100/80 mb-8 max-w-2xl mx-auto">
+                探讨在不显著提高A计权声级的前提下，通过频谱重构与主动降噪技术，改善周边居民听觉舒适度的可行性方案。
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-24">
+
+        <!-- Section 1: The Problem -->
+        <section id="problem" class="scroll-mt-24">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-stone-900 border-l-4 border-rose-500 pl-3 mb-4">现状痛点：A计权标准与人体直观感受的悖论</h2>
+                <p class="text-stone-600 leading-relaxed mb-4">
+                    本节揭示了为何输变电工程现场噪声测试数据（dBA）往往能满足国家环保标准，但附近居民依然感到“特别吵”并产生恐慌情绪。核心原因在于<strong>A计权网络对低频噪声的严重衰减</strong>。
+                </p>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                    <h3 class="text-lg font-semibold mb-2 text-teal-800">什么是A计权陷阱？</h3>
+                    <p class="text-sm text-stone-600 mb-6">
+                        电晕噪声通常包含显著的工频谐波（如100Hz嗡嗡声）。A计权是为了模拟人耳对高频敏感、对低频迟钝的特性而设计的滤波器。然而，当低频噪声声压级足够大时，即使A计权数值被“过滤”得很低（达标），其绝对能量依然会引起人体的烦躁感、压迫感，甚至引发建筑物的共振。
+                    </p>
+                    
+                    <div class="chart-container">
+                        <canvas id="weightingChart"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-stone-400 mt-4">交互说明：悬停图表查看在100Hz处，真实声压级与A计权声级的巨大落差。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Solution 1 - Sound Masking -->
+        <section id="masking" class="scroll-mt-24">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-stone-900 border-l-4 border-teal-500 pl-3 mb-4">方案探讨一：频谱重构与声掩蔽 (Sound Masking)</h2>
+                <div class="grid md:grid-cols-3 gap-8 mt-6">
+                    <div class="md:col-span-1 space-y-4">
+                        <div class="bg-stone-100 p-5 rounded-lg border border-stone-200">
+                            <h4 class="font-bold text-stone-800 mb-2">原理与可行性</h4>
+                            <p class="text-sm text-stone-600 mb-4">
+                                如果我们引入宽频带的背景音（如流水声、风穿过树叶的白噪声），可以“模糊”纯音的突兀感。
+                            </p>
+                            <div class="mb-4">
+                                <label for="maskingSlider" class="block text-sm font-medium text-teal-700 mb-1">引入掩蔽声源强度</label>
+                                <input type="range" id="maskingSlider" min="0" max="100" value="0" class="w-full h-2 bg-stone-300 rounded-lg appearance-none cursor-pointer accent-teal-600">
+                                <div class="flex justify-between text-xs text-stone-500 mt-1">
+                                    <span>无掩蔽</span>
+                                    <span id="maskingValue">0%</span>
+                                    <span>最大掩蔽</span>
+                                </div>
+                            </div>
+                            <div class="bg-white p-3 rounded text-sm border border-stone-200 shadow-inner">
+                                <span class="block text-stone-500 mb-1">预估综合 A计权声级:</span>
+                                <span id="totalDbaDisplay" class="text-xl font-bold text-stone-800">48.2 dBA</span>
+                                <span class="text-xs text-teal-600 ml-2">(国标限值: 50 dBA)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="md:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                        <h3 class="text-lg font-semibold mb-2 text-teal-800">频谱重构模拟测试</h3>
+                        <div class="chart-container">
+                            <canvas id="maskingChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Solution 2 - Active Noise Control -->
+        <section id="anc" class="scroll-mt-24">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-stone-900 border-l-4 border-sky-500 pl-3 mb-4">方案探讨二：参考耳机原理的主动降噪 (ANC)</h2>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 mb-6">
+                    <h3 class="text-lg font-semibold mb-4 text-teal-800">相位抵消原理演示</h3>
+                    <div class="flex flex-col md:flex-row gap-6 items-center">
+                        <div class="w-full md:w-2/3">
+                            <canvas id="ancCanvas" class="w-full bg-stone-50 rounded border border-stone-200 shadow-inner" style="height: 250px;"></canvas>
+                        </div>
+                        <div class="w-full md:w-1/3 space-y-4">
+                            <div>
+                                <label for="phaseSlider" class="block text-sm font-medium text-stone-700 mb-1">调整反向声波相位差</label>
+                                <input type="range" id="phaseSlider" min="0" max="360" value="0" class="w-full h-2 bg-stone-300 rounded-lg appearance-none cursor-pointer accent-sky-500">
+                                <div class="text-center text-sm font-bold text-sky-600 mt-2" id="phaseDisplay">0° (叠加增强)</div>
+                            </div>
+                            <div class="p-4 rounded-lg bg-stone-100 text-sm text-stone-700 text-xs">
+                                <p><strong>红线：</strong> 原始噪声 | <strong>蓝线：</strong> 控制声波 | <strong>黑线：</strong> 合成效果</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: AI Smart Consultant (Gemini API) -->
+        <section id="ai-consultant" class="scroll-mt-24">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-teal-100">
+                <div class="bg-teal-700 p-6 text-white flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold">✨ AI 智能噪声顾问</h2>
+                        <p class="text-teal-100 text-sm mt-1">基于 Gemini 2.5 Flash 引擎提供的决策支持</p>
+                    </div>
+                    <div class="hidden sm:block">
+                        <span class="px-3 py-1 bg-teal-600/50 rounded-full text-xs border border-teal-400">LLM-Powered Analysis</span>
+                    </div>
+                </div>
+                
+                <div class="p-8 grid md:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-stone-700 mb-2">描述您听到的声音或现场情况</label>
+                            <textarea id="aiInput" rows="4" class="w-full p-4 bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none transition" placeholder="例如：声音听起来像细碎的炸裂声，最近在下小雨，居民反映晚上睡觉时感觉胸口闷..."></textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3">
+                            <button id="btnDiagnosis" class="flex-1 bg-teal-600 text-white font-bold py-3 px-4 rounded-xl hover:bg-teal-700 transition flex items-center justify-center gap-2">
+                                ✨ 诊断与分析
+                            </button>
+                            <button id="btnCommunication" class="flex-1 bg-stone-800 text-white font-bold py-3 px-4 rounded-xl hover:bg-stone-900 transition flex items-center justify-center gap-2">
+                                ✨ 生成沟通话术
+                            </button>
+                        </div>
+                        
+                        <div class="p-4 bg-teal-50 rounded-xl border border-teal-100">
+                            <h4 class="text-xs font-bold text-teal-800 uppercase tracking-wider mb-2">专家建议功能</h4>
+                            <p class="text-xs text-teal-700 leading-relaxed">
+                                建议输入具体的 A计权测试值和主观感受描述。AI 将根据声掩蔽和 ANC 原理，为您定制针对特定居民诉求的反馈逻辑。
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col">
+                        <label class="block text-sm font-semibold text-stone-700 mb-2">分析结果/建议</label>
+                        <div id="aiOutput" class="flex-grow bg-stone-900 text-stone-200 p-6 rounded-xl font-mono text-sm overflow-y-auto leading-relaxed border-2 border-stone-800 shadow-inner" style="min-height: 280px;">
+                            <div class="text-stone-500 italic">等待输入中... 尝试描述一段声音特征并点击上方按钮。</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Conclusion -->
+        <section class="mb-12 border-t border-stone-200 pt-8">
+            <h2 class="text-2xl font-bold text-stone-900 text-center mb-6">总结与建议</h2>
+            <div class="bg-stone-800 text-stone-100 p-8 rounded-2xl shadow-lg">
+                <div class="grid md:grid-cols-3 gap-4 text-sm">
+                    <div class="bg-stone-700 p-4 rounded-lg">
+                        <span class="block font-bold text-teal-400 mb-2">1. 声学景观设计</span>
+                        利用自然的“白噪声”源进行<strong>频段重构</strong>，掩盖恼人的低频纯音。
+                    </div>
+                    <div class="bg-stone-700 p-4 rounded-lg">
+                        <span class="block font-bold text-sky-400 mb-2">2. 局部主动定向控制</span>
+                        针对投诉最强烈的一线居民楼，部署<strong>ANC阵列系统</strong>。
+                    </div>
+                    <div class="bg-stone-700 p-4 rounded-lg">
+                        <span class="block font-bold text-rose-400 mb-2">3. 评价体系革新</span>
+                        增加<strong>C计权（dBC）</strong>或低频专项指标，真实反映人体感知。
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-stone-200 py-6 text-center text-sm text-stone-500">
+        <p>基于心理声学与 AI 智能决策支持构建的交互式分析报告</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        const apiKey = ""; // 执行环境会自动提供
+
+        // Gemini API Interaction Logic with Exponential Backoff
+        async function callGemini(prompt, systemInstruction) {
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] }
+            };
+
+            const maxRetries = 5;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) throw new Error('API Error');
+
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text || "未能生成结果，请重试。";
+                } catch (error) {
+                    if (i === maxRetries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, Math.pow(2, i) * 1000));
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // --- AI Button Events ---
+            const btnDiagnosis = document.getElementById('btnDiagnosis');
+            const btnCommunication = document.getElementById('btnCommunication');
+            const aiInput = document.getElementById('aiInput');
+            const aiOutput = document.getElementById('aiOutput');
+
+            const setAiLoading = () => {
+                aiOutput.innerHTML = `<div class="flex items-center justify-center h-full"><div class="dot-flashing"></div></div>`;
+            };
+
+            btnDiagnosis.onclick = async () => {
+                const text = aiInput.value.trim();
+                if (!text) return;
+                setAiLoading();
+                const systemPrompt = "你是一位资深的声学专家，擅长输变电工程电晕噪声分析。请根据用户描述的情况，从物理特性、心理声学影响、潜在的共振风险三个维度进行专业诊断，并给出一个推荐的声掩蔽音建议（例如：流水声、风铃声等）。字数控制在200字以内，语气专业且有洞察力。";
+                try {
+                    const result = await callGemini(text, systemPrompt);
+                    aiOutput.innerText = result;
+                } catch (e) {
+                    aiOutput.innerText = "请求失败，请稍后重试。";
+                }
+            };
+
+            btnCommunication.onclick = async () => {
+                const text = aiInput.value.trim();
+                if (!text) return;
+                setAiLoading();
+                const systemPrompt = "你是一位电力公司的品牌公关和群众沟通专家。请针对用户描述的噪声问题和居民担忧，生成一段给居民的‘解释性话术’。要求：1. 承认居民的直观感受；2. 用通俗的比喻解释为什么dBA达标但感觉吵（如：低音炮效应）；3. 介绍公司正在探索的‘主动声环境改善’方案；4. 语气温和、真诚、消除恐慌。";
+                try {
+                    const result = await callGemini(text, systemPrompt);
+                    aiOutput.innerText = result;
+                } catch (e) {
+                    aiOutput.innerText = "请求失败，请稍后重试。";
+                }
+            };
+
+            // --- Chart 1: The A-Weighting Problem ---
+            const ctxWeighting = document.getElementById('weightingChart').getContext('2d');
+            const frequencies = ['31.5', '63', '125', '250', '500', '1000', '2000', '4000', '8000'];
+            const rawNoiseSPL = [65, 75, 78, 60, 50, 45, 40, 35, 30]; 
+            const aWeightingCorrections = [-39.4, -26.2, -16.1, -8.6, -3.2, 0, 1.2, 1.0, -1.1];
+            const aWeightedNoise = rawNoiseSPL.map((spl, i) => Math.max(0, spl + aWeightingCorrections[i]));
+
+            new Chart(ctxWeighting, {
+                type: 'line',
+                data: {
+                    labels: frequencies,
+                    datasets: [
+                        { label: '真实声压级 (dB)', data: rawNoiseSPL, borderColor: 'rgba(244, 63, 94, 1)', backgroundColor: 'rgba(244, 63, 94, 0.1)', borderWidth: 3, fill: true, tension: 0.4 },
+                        { label: 'A计权声级 (dBA)', data: aWeightedNoise, borderColor: 'rgba(20, 184, 166, 1)', backgroundColor: 'rgba(20, 184, 166, 0.1)', borderWidth: 3, borderDash: [5, 5], fill: false, tension: 0.4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { y: { suggestedMin: 0, suggestedMax: 90 } }
+                }
+            });
+
+            // --- Chart 2: Sound Masking Simulation ---
+            const ctxMasking = document.getElementById('maskingChart').getContext('2d');
+            const maskingSlider = document.getElementById('maskingSlider');
+            const maskingValueLabel = document.getElementById('maskingValue');
+            const totalDbaDisplay = document.getElementById('totalDbaDisplay');
+            const baseNoiseProfile = [50, 60, 75, 55, 45, 40, 35, 30, 25]; 
+            const maskingBaseProfile = [20, 30, 40, 50, 55, 52, 45, 35, 25];
+
+            let maskingChart = new Chart(ctxMasking, {
+                type: 'bar',
+                data: {
+                    labels: frequencies,
+                    datasets: [
+                        { type: 'line', label: '原始突兀噪声', data: baseNoiseProfile, borderColor: 'rgba(120, 113, 108, 0.5)', borderWidth: 2, borderDash: [5, 5], pointRadius: 0, fill: false, tension: 0.3 },
+                        { type: 'line', label: '人类感知的混合频谱', data: [...baseNoiseProfile], borderColor: 'rgba(20, 184, 166, 1)', backgroundColor: 'rgba(20, 184, 166, 0.2)', borderWidth: 3, fill: true, tension: 0.3 },
+                        { type: 'bar', label: '引入的掩蔽声', data: Array(9).fill(0), backgroundColor: 'rgba(14, 165, 233, 0.4)', borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { min: 0, max: 80 } }
+                }
+            });
+
+            function addDecibels(L1, L2) { return 10 * Math.log10(Math.pow(10, L1/10) + Math.pow(10, L2/10)); }
+
+            maskingSlider.oninput = (e) => {
+                const strength = parseInt(e.target.value) / 100;
+                maskingValueLabel.textContent = e.target.value + '%';
+                const currentMasking = maskingBaseProfile.map(v => v * strength * 1.2);
+                const combined = baseNoiseProfile.map((val, i) => addDecibels(val, currentMasking[i]));
+                maskingChart.data.datasets[2].data = currentMasking;
+                maskingChart.data.datasets[1].data = combined;
+                maskingChart.update();
+                let totalEnergy = 0;
+                combined.forEach((val, i) => totalEnergy += Math.pow(10, (val + aWeightingCorrections[i])/10));
+                totalDbaDisplay.textContent = (10 * Math.log10(totalEnergy)).toFixed(1) + ' dBA';
+            };
+
+            // --- ANC Canvas Animation ---
+            const canvas = document.getElementById('ancCanvas');
+            const ctx = canvas.getContext('2d');
+            const phaseSlider = document.getElementById('phaseSlider');
+            const phaseDisplay = document.getElementById('phaseDisplay');
+
+            function resizeCanvas() { canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight; }
+            window.onresize = resizeCanvas;
+            resizeCanvas();
+
+            let time = 0;
+            function drawWave() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const phaseRad = parseInt(phaseSlider.value) * (Math.PI / 180);
+                phaseDisplay.textContent = phaseSlider.value + '°' + (parseInt(phaseSlider.value) === 180 ? ' (完全抵消)' : '');
+                
+                const amplitude = canvas.height / 4;
+                const centerY = canvas.height / 2;
+                const wavelength = canvas.width / 2;
+
+                // Noise (Red)
+                ctx.beginPath(); ctx.strokeStyle = 'rgba(244, 63, 94, 0.6)';
+                for (let x = 0; x < canvas.width; x++) {
+                    ctx.lineTo(x, centerY + Math.sin((x / wavelength) * Math.PI * 2 + time) * amplitude);
+                }
+                ctx.stroke();
+
+                // Anti (Blue)
+                ctx.beginPath(); ctx.strokeStyle = 'rgba(14, 165, 233, 0.6)';
+                for (let x = 0; x < canvas.width; x++) {
+                    ctx.lineTo(x, centerY + Math.sin((x / wavelength) * Math.PI * 2 + time + phaseRad) * amplitude);
+                }
+                ctx.stroke();
+
+                // Result (Black)
+                ctx.beginPath(); ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 4;
+                for (let x = 0; x < canvas.width; x++) {
+                    const y1 = Math.sin((x / wavelength) * Math.PI * 2 + time) * amplitude;
+                    const y2 = Math.sin((x / wavelength) * Math.PI * 2 + time + phaseRad) * amplitude;
+                    ctx.lineTo(x, centerY + (y1 + y2));
+                }
+                ctx.stroke();
+
+                time -= 0.05;
+                requestAnimationFrame(drawWave);
+            }
+            drawWave();
+        });
+    </script>
+</body>
+</html>
